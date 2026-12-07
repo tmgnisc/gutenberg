@@ -291,6 +291,7 @@ function ContentOnlyControls( {
 export default function Image( {
 	temporaryURL,
 	isSideloading,
+	isCaptionForcedOutside,
 	attributes,
 	setAttributes,
 	isSingleSelected,
@@ -762,9 +763,20 @@ export default function Image( {
 		viewport && isValidImageCaptionPosition( captionPosition )
 			? captionPosition
 			: defaultCaptionPosition;
-	const activeCaptionPosition = hasCaptionPosition
+	const requestedCaptionPosition = hasCaptionPosition
 		? captionPositionOverride
 		: inheritedCaptionPosition;
+	const activeCaptionPosition = isCaptionForcedOutside
+		? 'outside'
+		: requestedCaptionPosition;
+	let captionPositionHelp;
+	if ( isCaptionForcedOutside ) {
+		captionPositionHelp = __(
+			'Captions appear outside images with a custom border or the Rounded style.'
+		);
+	} else if ( activeCaptionPosition === undefined ) {
+		captionPositionHelp = __( 'Uses the Gallery setting.' );
+	}
 	const showResolution = ! viewport && !! imageSizeOptions.length;
 
 	function setCaptionPosition( value?: ImageCaptionPosition ) {
@@ -1283,11 +1295,8 @@ export default function Image( {
 							>
 								<ImageCaptionPositionControl
 									value={ activeCaptionPosition }
-									help={
-										activeCaptionPosition === undefined
-											? __( 'Uses the Gallery setting.' )
-											: undefined
-									}
+									disabled={ isCaptionForcedOutside }
+									help={ captionPositionHelp }
 									onChange={ setCaptionPosition }
 								/>
 							</ToolsPanelItem>
